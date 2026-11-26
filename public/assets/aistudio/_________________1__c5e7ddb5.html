@@ -1,0 +1,417 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>แบบสำรวจลงบรรจุ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  /* Layout: one column on phones. Form first, summary below. */
+  --bg:#f5f4ef; --fg:#1c1d1b; --muted:#6a6961; --line:#d9d6cb; --card:#ffffff;
+  --accent:#2c5b4d; --accent-fg:#ffffff; --free:#ffffff; --used:#2c5b4d; --used-fg:#ffffff; --warn:#9a4d1f;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#15171a; --fg:#ecebe6; --muted:#9d9c95; --line:#34373b; --card:#1e2124;
+    --accent:#86c2ae; --accent-fg:#10201b; --free:#1e2124; --used:#86c2ae; --used-fg:#10201b; --warn:#e7a878;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#15171a; --fg:#ecebe6; --muted:#9d9c95; --line:#34373b; --card:#1e2124;
+  --accent:#86c2ae; --accent-fg:#10201b; --free:#1e2124; --used:#86c2ae; --used-fg:#10201b; --warn:#e7a878;
+  color-scheme: dark;
+}
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.6 "Noto Sans Thai", system-ui, sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 8px 24px;
+}
+main { max-width: 560px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 22px; font-weight: 700; margin: 8px 0 0; text-wrap: balance; }
+h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; margin-bottom: 14px; }
+select, button {
+  font: inherit; color: var(--fg); min-height: 44px; border-radius: 10px;
+}
+select { background: var(--bg); border: 1px solid var(--line); padding: 8px 10px; width: 100%; min-width: 0; }
+select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select:disabled { opacity: .5; }
+button.primary {
+  width: 100%; background: var(--accent); color: var(--accent-fg); border: 0; font-weight: 600; cursor: pointer;
+}
+button.primary:disabled { opacity: .45; cursor: default; }
+.msg { font-size: 14px; min-height: 22px; margin-top: 10px; }
+.msg.ok { color: var(--accent); font-weight: 600; }
+.msg.err { color: var(--warn); }
+.count { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.slot {
+  min-width: 44px; height: 36px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--free); color: var(--muted); display: inline-grid; place-items: center;
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.slot.used { background: var(--used); color: var(--used-fg); border-color: var(--used); font-weight: 600; }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); align-items: center; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); background: var(--free); }
+.legend .u::before { background: var(--used); border-color: var(--used); }
+h3 { font-size: 14px; font-weight: 600; margin: 16px 0 6px; color: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; width: 1%; }
+td.n { font-weight: 600; }
+.notice { font-size: 13px; color: var(--warn); }
+.track { height: 14px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; margin-top: 10px; }
+.fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .4s ease; }
+.maplink { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 0; background: none; padding: 0; cursor: pointer; color: var(--fg); font: inherit; text-align: left; overflow-wrap: anywhere; }
+.maplink:hover { color: var(--accent); }
+.mapbadge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.maplink:hover .mapbadge { filter: brightness(1.1); }
+.maplink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+dialog.sheet { border: 0; border-radius: 18px; padding: 0; width: min(92vw, 420px); background: var(--card); color: var(--fg); box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+dialog.sheet[open] { animation: pop .22s ease-out; }
+dialog.sheet::backdrop { background: rgba(12,14,13,.5); }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }
+.sheet-band { background: var(--accent); color: var(--accent-fg); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+.badge { font-size: 12px; font-weight: 600; letter-spacing: .04em; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.2); }
+.x { background: none; border: 0; color: inherit; font-size: 24px; line-height: 1; width: 40px; height: 40px; min-height: 40px; cursor: pointer; border-radius: 10px; }
+dialog h2 { padding: 16px 18px 0; font-size: 18px; text-wrap: balance; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin: 14px 18px 6px; font-size: 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.sheet-actions { display: flex; gap: 10px; padding: 14px 18px 18px; }
+.btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.maplinks { display: grid; gap: 4px; font-size: 13px; margin: 0 0 14px; }
+.maplinks:empty { display: none; }
+[hidden] { display: none !important; }
+</style>
+
+<main>
+  <header>
+    <h1>แบบสำรวจลงบรรจุ</h1>
+    <p class="muted" style="margin-top:6px">เลือกลำดับของคุณ จังหวัด และหน่วยงาน 1 แห่งที่อยากบรรจุ พร้อมที่สำรอง 2 แห่ง</p>
+  </header>
+
+  <section class="card" aria-labelledby="formTitle">
+    <h2 id="formTitle">ส่งตัวเลือกของคุณ</h2>
+    <form id="form" autocomplete="off">
+      <label>ลำดับของคุณ
+        <select id="order" required><option value="">เลือกลำดับ</option></select>
+      </label>
+      <label>จังหวัด
+        <select id="province" required><option value="">เลือกจังหวัด</option></select>
+      </label>
+      <label>หน่วยงานที่อยากบรรจุ (1 แห่ง)
+        <select id="primary" required disabled><option value="">เลือกจังหวัดก่อน</option></select>
+      </label>
+      <label>ที่สำรองที่ 1
+        <select id="backup1" required disabled><option value="">เลือกจังหวัดก่อน</option></select>
+      </label>
+      <label>ที่สำรองที่ 2
+        <select id="backup2" required disabled><option value="">เลือกจังหวัดก่อน</option></select>
+      </label>
+      <div class="maplinks" id="mapLinks"></div>
+      <button class="primary" id="submit" type="submit" disabled>ส่งตัวเลือก</button>
+      <p class="msg" id="formMsg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="muted" style="margin-top:10px">กรอกได้เฉพาะลำดับ 28-33 และ 35-59 เท่านั้น ลำดับที่ส่งแล้วจะเลือกซ้ำไม่ได้ หน่วยงานเดียวกันเลือกซ้ำได้</p>
+    <p class="muted" style="margin-top:6px">ข้อมูลทุกอย่างเป็นความลับ ไม่มีการแสดงลำดับที่ของผู้ที่เลือก สามารถดูข้อมูลสรุปผลภาพรวมข้างล่างได้</p>
+  </section>
+
+  <section class="card" aria-labelledby="sumTitle">
+    <h2 id="sumTitle">สรุปภาพรวม</h2>
+    <p><span class="count" id="total">0</span> <span class="muted">จาก 31 ลำดับที่ส่งแล้ว</span></p>
+    <p class="muted" id="loadNote" hidden></p>
+
+    <h3>ความคืบหน้า</h3>
+    <div class="track" role="img" aria-label="สัดส่วนผู้ที่ส่งแล้ว"><div class="fill" id="bar"></div></div>
+    <p style="margin-top:8px"><span id="pct" style="font-weight:600"></span> · <span id="missing" class="muted"></span></p>
+
+    <h3>จำนวนที่ถูกเลือก แยกตามหน่วยงาน</h3>
+    <table aria-label="จำนวนการเลือกแต่ละหน่วยงาน">
+      <thead><tr><th>หน่วยงาน</th><th class="n">ที่อยากบรรจุ</th><th class="n">สำรอง</th></tr></thead>
+      <tbody id="tally"></tbody>
+    </table>
+  </section>
+</main>
+
+<dialog id="place" class="sheet" aria-labelledby="placeTitle">
+  <div class="sheet-band">
+    <span id="ptype" class="badge"></span>
+    <button type="button" id="pclose" class="x" aria-label="ปิด">×</button>
+  </div>
+  <h2 id="placeTitle"></h2>
+  <dl class="facts">
+    <dt>จังหวัด</dt><dd id="pprov"></dd>
+    <dt>อำเภอ</dt><dd id="pamp"></dd>
+    <dt>ประเภท</dt><dd id="pkind"></dd>
+  </dl>
+  <div class="sheet-actions">
+    <a id="pmap" class="btn primary" href="#" target="_blank" rel="noopener noreferrer">เปิดในแผนที่</a>
+    <button type="button" id="pcopy" class="btn">คัดลอกชื่อ</button>
+  </div>
+</dialog>
+
+<script>
+const PROVINCES = [
+  { name: "สงขลา", orgs: ["อบต.สะพานไม้แก่น อ.จะนะ", "ทต.นาทวี อ.นาทวี", "อบต.ประกอบ อ.นาทวี"] },
+  { name: "ยะลา", orgs: [
+    "อบต.บ้านแหร อ.ธารโต", "อบต.แม่หวาด อ.ธารโต", "ทต.ธารน้ำทิพย์ อ.เบตง",
+    "อบต.ตาเนาะแมเราะ อ.เบตง", "อบต.อัยเยอร์เวง อ.เบตง", "อบต.ตาเซะ อ.เมืองยะลา",
+    "อบต.ตาซี อ.ยะหา", "ทต.บาลอ อ.รามัน", "อบต.ตะโละหะลอ อ.รามัน"] },
+  { name: "พัทลุง", orgs: ["ทต.ทะเลน้อย อ.ควนขนุน"] },
+  { name: "ปัตตานี", orgs: ["อบต.แหลมโพธิ์ อ.ยะรัง"] },
+  { name: "นราธิวาส", orgs: [
+    "ทม.ตากใบ อ.ตากใบ", "อบต.ศาลาใหม่ อ.ตากใบ", "อบจ.นราธิวาส อ.เมืองนราธิวาส",
+    "อบต.มะนังตายอ อ.เมืองนราธิวาส", "อบต.บองอ อ.ระแงะ", "อบต.รือเสาะออก อ.รือเสาะ"] },
+  { name: "ตรัง", orgs: [
+    "อบต.กันตังใต้ อ.กันตัง", "อบต.วังวน อ.กันตัง", "อบต.เขาไพร อ.รัษฎา",
+    "ทต.วังวิเศษ อ.วังวิเศษ", "อบต.ท่าสะบ้า อ.วังวิเศษ", "อบต.วังมะปราง อ.วังวิเศษ",
+    "อบต.กะลาเส อ.สิเกา", "อบต.เขาไม้แก้ว อ.สิเกา", "อบต.บ่อหิน อ.สิเกา",
+    "อบต.ไม้ฝาด อ.สิเกา", "ทต.หาดสำราญ อ.หาดสำราญ"] },
+];
+const ORDERS = [28, 29, 30, 31, 32, 33];
+for (let n = 35; n <= 59; n++) ORDERS.push(n);
+const TOTAL = ORDERS.length; // 31, one place per order
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; };
+const fill = (sel, placeholder, items) => {
+  sel.replaceChildren(el("option", placeholder));
+  sel.firstChild.value = "";
+  for (const it of items) { const o = el("option", it.label); o.value = it.value; sel.appendChild(o); }
+};
+
+let db = null;
+let picks = {}; // order number -> saved row (shared state)
+let loaded = false;
+
+function setMsg(text, kind) {
+  const m = $("formMsg");
+  m.textContent = text || "";
+  m.className = "msg" + (kind ? " " + kind : "");
+}
+
+function usedOrders() { return new Set(Object.values(picks).map((r) => Number(r.order))); }
+
+function renderOrderOptions() {
+  const used = usedOrders();
+  const cur = $("order").value;
+  fill($("order"), "เลือกลำดับ",
+    ORDERS.filter((n) => !used.has(n)).map((n) => ({ label: "ลำดับ " + n, value: String(n) })));
+  if (cur && !used.has(Number(cur))) $("order").value = cur;
+  $("order").disabled = !db;
+}
+
+function renderSummary() {
+  const used = usedOrders();
+  $("total").textContent = String(used.size);
+
+  const pct = Math.round((used.size / TOTAL) * 100);
+  $("bar").style.width = pct + "%";
+  $("pct").textContent = "ส่งแล้ว " + pct + "%";
+  $("missing").textContent = "ยังขาดอีก " + (TOTAL - used.size) + " คน (" + (100 - pct) + "%)";
+
+  const primary = {}, backup = {};
+  for (const row of Object.values(picks)) {
+    if (!row) continue;
+    if (row.primary) primary[row.primary] = (primary[row.primary] || 0) + 1;
+    for (const b of [row.backup1, row.backup2]) if (b) backup[b] = (backup[b] || 0) + 1;
+  }
+  const tally = $("tally");
+  tally.replaceChildren();
+  for (const p of PROVINCES) {
+    const head = el("tr");
+    const th = el("td", p.name);
+    th.colSpan = 3; th.style.fontWeight = "600"; th.style.color = "var(--accent)"; th.style.paddingTop = "14px";
+    head.appendChild(th); tally.appendChild(head);
+    for (const org of p.orgs) {
+      const tr = el("tr");
+      const nameCell = el("td");
+      nameCell.appendChild(mapLink(org, p.name));
+      tr.appendChild(nameCell);
+      tr.appendChild(Object.assign(el("td", String(primary[org] || 0)), { className: "n" }));
+      tr.appendChild(Object.assign(el("td", String(backup[org] || 0)), { className: "n" }));
+      tally.appendChild(tr);
+    }
+  }
+}
+
+function renderAll() {
+  renderOrderOptions();
+  renderSummary();
+  updateSubmitState();
+}
+
+function selectedProvince() {
+  return PROVINCES.find((p) => p.name === $("province").value) || null;
+}
+
+function onProvinceChange() {
+  const p = selectedProvince();
+  const items = p ? p.orgs.map((o) => ({ label: o, value: o })) : [];
+  for (const id of ["primary", "backup1", "backup2"]) {
+    fill($(id), p ? "เลือกหน่วยงาน" : "เลือกจังหวัดก่อน", items);
+    $(id).disabled = !p || !db;
+  }
+  updateSubmitState();
+}
+
+const TYPES = {
+  "อบต.": "องค์การบริหารส่วนตำบล",
+  "ทต.": "เทศบาลตำบล",
+  "ทม.": "เทศบาลเมือง",
+  "อบจ.": "องค์การบริหารส่วนจังหวัด",
+};
+
+function mapUrl(org, prov) {
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(org + " " + prov + " ประเทศไทย");
+}
+
+function mapLink(org, prov, text) {
+  const b = el("button", text || org);
+  b.type = "button";
+  b.className = "maplink";
+  const badge = el("span", "ดูแผนที่ ›");
+  badge.className = "mapbadge";
+  b.appendChild(badge);
+  b.addEventListener("click", () => openPlace(org, prov));
+  return b;
+}
+
+function openPlace(org, prov) {
+  const parts = org.split(" ");
+  const short = parts[0];
+  const amphoe = parts.slice(1).join(" ");
+  const pre = Object.keys(TYPES).find((k) => short.startsWith(k)) || "";
+  const kind = TYPES[pre] || "หน่วยงาน";
+  const full = kind + short.slice(pre.length);
+  $("ptype").textContent = pre || "หน่วยงาน";
+  $("placeTitle").textContent = full;
+  $("pprov").textContent = prov;
+  $("pamp").textContent = amphoe || "-";
+  $("pkind").textContent = kind;
+  $("pmap").href = mapUrl(org, prov);
+  $("pcopy").textContent = "คัดลอกชื่อ";
+  $("pcopy").dataset.name = full;
+  $("place").showModal();
+}
+
+function updateMapLinks() {
+  const box = $("mapLinks");
+  box.replaceChildren();
+  const p = selectedProvince();
+  if (!p) return;
+  for (const id of ["primary", "backup1", "backup2"]) {
+    const v = $(id).value;
+    if (v) box.appendChild(mapLink(v, p.name, "ดูข้อมูลของ " + v));
+  }
+}
+
+function updateSubmitState() {
+  updateMapLinks();
+  const ok = !!db && $("order").value && selectedProvince() &&
+    $("primary").value && $("backup1").value && $("backup2").value;
+  $("submit").disabled = !ok;
+}
+
+async function submit(e) {
+  e.preventDefault();
+  if (!db) return;
+  const order = $("order").value;
+  const row = {
+    order: Number(order),
+    province: $("province").value,
+    primary: $("primary").value,
+    backup1: $("backup1").value,
+    backup2: $("backup2").value,
+    savedAt: new Date().toISOString(),
+  };
+  $("submit").disabled = true;
+  setMsg("กำลังส่ง...");
+  try {
+    const dup = await db.collection("picks").where("order", "==", Number(order)).get();
+    if (!dup.empty) {
+      setMsg("ลำดับนี้มีผู้ส่งแล้ว กรุณาเลือกลำดับอื่น", "err");
+      return;
+    }
+    await db.collection("picks").add(row);
+    setMsg("ส่งตัวเลือกเรียบร้อยแล้ว", "ok");
+    $("form").reset();
+    onProvinceChange();
+    renderAll();
+  } catch (err) {
+    const code = err && err.code;
+    if (code === "invalid_argument") setMsg("บัญชีนี้ส่งตัวเลือกไม่ได้ ดูได้อย่างเดียว", "err");
+    else if (code === "quota_exceeded") setMsg("ระบบบันทึกเต็มแล้ว กรุณาแจ้งผู้จัดทำ", "err");
+    else if (code === "revoked") setMsg("สิทธิ์การเข้าถึงถูกเพิกถอน", "err");
+    else setMsg("ส่งไม่สำเร็จ กรุณาลองอีกครั้ง", "err");
+  } finally {
+    updateSubmitState();
+  }
+}
+
+function startLoading() {
+  const note = $("loadNote");
+  const timer = setTimeout(() => {
+    if (!loaded) { note.hidden = false; note.textContent = "ยังโหลดข้อมูลไม่ได้ ตัวเลขอาจไม่เป็นปัจจุบัน"; }
+  }, 10000);
+  return timer;
+}
+
+async function init() {
+  fill($("province"), "เลือกจังหวัด", PROVINCES.map((p) => ({ label: p.name, value: p.name })));
+  $("province").addEventListener("change", onProvinceChange);
+  $("order").addEventListener("change", updateSubmitState);
+  for (const id of ["primary", "backup1", "backup2"]) $(id).addEventListener("change", updateSubmitState);
+  $("form").addEventListener("submit", submit);
+  const dlg = $("place");
+  $("pclose").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  $("pcopy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("pcopy").dataset.name || "");
+      $("pcopy").textContent = "คัดลอกแล้ว";
+    } catch (_) {
+      $("pcopy").textContent = "คัดลอกไม่ได้";
+    }
+  });
+
+  const claude = window.claude;
+  db = claude ? await claude.use("db") : null;
+  if (!db) {
+    setMsg("ยังบันทึกไม่ได้ในขณะนี้ กรุณาเปิดหน้านี้ใหม่", "err");
+    renderAll();
+    return;
+  }
+  const timer = startLoading();
+  db.collection("picks").onSnapshot(
+    (snap) => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); loaded = true; $("loadNote").hidden = true; }
+      picks = {};
+      for (const d of snap.docs) if (d.exists) picks[d.id] = d.data();
+      renderAll();
+    },
+    (err) => {
+      clearTimeout(timer);
+      $("loadNote").hidden = false;
+      $("loadNote").textContent = "ไม่สามารถโหลดข้อมูลได้ในขณะนี้";
+      if (err && err.code === "revoked") { db = null; }
+      renderAll();
+    }
+  );
+  renderAll();
+}
+
+init();
+</script>
+
+</body></html>

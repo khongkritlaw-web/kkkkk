@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isValidOrderNumber(n) {
+      return n is int && ((n >= 28 && n <= 33) || (n >= 35 && n <= 59));
+    }
+    function isValidProvince(p) {
+      return p is string && p.size() >= 1 && p.size() <= 50 &&
+        p in ['สงขลา', 'ยะลา', 'พัทลุง', 'ปัตตานี', 'นราธิวาส', 'ตรัง'];
+    }
+    function isValidOrgString(s) {
+      return s is string && s.size() >= 1 && s.size() <= 100;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidPick(data) {
+      return data.keys().hasAll(['order', 'province', 'primary', 'backup1', 'backup2', 'createdAt']) &&
+        data.keys().hasOnly(['order', 'province', 'primary', 'backup1', 'backup2', 'createdAt']) &&
+        isValidOrderNumber(data.order) &&
+        isValidProvince(data.province) &&
+        isValidOrgString(data.primary) &&
+        isValidOrgString(data.backup1) &&
+        isValidOrgString(data.backup2) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidOverview(data) {
+      return data.keys().hasAll(['usedOrders', 'primaryCounts', 'backupCounts', 'totalSubmitted', 'lastOrder', 'updatedAt']) &&
+        data.keys().hasOnly(['usedOrders', 'primaryCounts', 'backupCounts', 'totalSubmitted', 'lastOrder', 'updatedAt']) &&
+        data.usedOrders is list &&
+        data.usedOrders.size() >= 1 &&
+        data.usedOrders.size() <= 31 &&
+        data.usedOrders[0] is int &&
+        data.primaryCounts is map &&
+        data.primaryCounts.size() <= 35 &&
+        data.backupCounts is map &&
+        data.backupCounts.size() <= 35 &&
+        data.totalSubmitted is int &&
+        data.totalSubmitted >= 1 &&
+        data.totalSubmitted <= 31 &&
+        data.totalSubmitted == data.usedOrders.size() &&
+        isValidOrderNumber(data.lastOrder) &&
+        data.lastOrder in data.usedOrders &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInitialCounts(data, pick) {
+      return data.primaryCounts.size() == 1 &&
+        data.primaryCounts[pick.primary] == 1 &&
+        (
+          (pick.backup1 == pick.backup2 &&
+            data.backupCounts.size() == 1 &&
+            data.backupCounts[pick.backup1] == 2) ||
+          (pick.backup1 != pick.backup2 &&
+            data.backupCounts.size() == 2 &&
+            data.backupCounts[pick.backup1] == 1 &&
+            data.backupCounts[pick.backup2] == 1)
+        );
+    }
+
+    function isValidUpdatedCounts(data, prev, pick) {
+      return data.primaryCounts.diff(prev.primaryCounts).affectedKeys().hasOnly([pick.primary]) &&
+        data.primaryCounts[pick.primary] == ((pick.primary in prev.primaryCounts) ? prev.primaryCounts[pick.primary] + 1 : 1) &&
+        data.backupCounts.diff(prev.backupCounts).affectedKeys().hasOnly([pick.backup1, pick.backup2]) &&
+        (
+          (pick.backup1 == pick.backup2 &&
+            data.backupCounts[pick.backup1] == ((pick.backup1 in prev.backupCounts) ? prev.backupCounts[pick.backup1] + 2 : 2)) ||
+          (pick.backup1 != pick.backup2 &&
+            data.backupCounts[pick.backup1] == ((pick.backup1 in prev.backupCounts) ? prev.backupCounts[pick.backup1] + 1 : 1) &&
+            data.backupCounts[pick.backup2] == ((pick.backup2 in prev.backupCounts) ? prev.backupCounts[pick.backup2] + 1 : 1))
+        );
+    }
+
+    // --- Confidential Candidate Picks (Write-Once, Never Readable by Clients) ---
+    match /picks/{pickId} {
+      allow get, list: if false;
+      allow create: if isValidId(pickId) &&
+        isValidPick(incoming()) &&
+        pickId == ('order_' + string(incoming().order)) &&
+        incoming().createdAt == request.time &&
+        getAfter(/databases/$(database)/documents/summary/overview).data.lastOrder == incoming().order &&
+        getAfter(/databases/$(database)/documents/summary/overview).data.updatedAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // --- Public Non-PII Aggregate Overview ---
+    match /summary/{docId} {
+      allow get: if isValidId(docId) && docId == 'overview';
+      allow list: if false;
+      allow create: if isValidId(docId) &&
+        docId == 'overview' &&
+        isValidOverview(incoming()) &&
+        incoming().usedOrders.size() == 1 &&
+        incoming().usedOrders[0] == incoming().lastOrder &&
+        incoming().updatedAt == request.time &&
+        !exists(/databases/$(database)/documents/picks/$( 'order_' + string(incoming().lastOrder) )) &&
+        existsAfter(/databases/$(database)/documents/picks/$( 'order_' + string(incoming().lastOrder) )) &&
+        isValidInitialCounts(incoming(), getAfter(/databases/$(database)/documents/picks/$( 'order_' + string(incoming().lastOrder) )).data);
+      allow update: if isValidId(docId) &&
+        docId == 'overview' &&
+        isValidOverview(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['usedOrders', 'primaryCounts', 'backupCounts', 'totalSubmitted', 'lastOrder', 'updatedAt']) &&
+        !(incoming().lastOrder in existing().usedOrders) &&
+        incoming().usedOrders.size() == existing().usedOrders.size() + 1 &&
+        incoming().usedOrders.hasAll(existing().usedOrders) &&
+        incoming().updatedAt == request.time &&
+        !exists(/databases/$(database)/documents/picks/$( 'order_' + string(incoming().lastOrder) )) &&
+        existsAfter(/databases/$(database)/documents/picks/$( 'order_' + string(incoming().lastOrder) )) &&
+        isValidUpdatedCounts(incoming(), existing(), getAfter(/databases/$(database)/documents/picks/$( 'order_' + string(incoming().lastOrder) )).data);
+      allow delete: if false;
+    }
+  }
+}

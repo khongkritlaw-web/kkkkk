@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "Pick": {
+      "title": "Pick",
+      "description": "A confidential survey submission for a single candidate order number (write-once, no public read).",
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "integer",
+          "description": "Candidate order number (28-33 or 35-59)."
+        },
+        "province": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Selected southern province name."
+        },
+        "primary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Primary preferred organization."
+        },
+        "backup1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "First backup organization."
+        },
+        "backup2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Second backup organization."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission."
+        }
+      },
+      "required": ["order", "province", "primary", "backup1", "backup2", "createdAt"]
+    },
+    "SurveyOverview": {
+      "title": "SurveyOverview",
+      "description": "Non-PII aggregate summary of submitted orders and organization tally counts.",
+      "type": "object",
+      "properties": {
+        "usedOrders": {
+          "type": "array",
+          "description": "List of already-submitted order numbers (max 31)."
+        },
+        "primaryCounts": {
+          "type": "object",
+          "description": "Map of organization name to primary selection count."
+        },
+        "backupCounts": {
+          "type": "object",
+          "description": "Map of organization name to backup selection count."
+        },
+        "totalSubmitted": {
+          "type": "integer",
+          "description": "Total number of submitted orders (1-31)."
+        },
+        "lastOrder": {
+          "type": "integer",
+          "description": "Most recently submitted order number."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest aggregate update."
+        }
+      },
+      "required": ["usedOrders", "primaryCounts", "backupCounts", "totalSubmitted", "lastOrder", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/picks/{pickId}": {
+      "schema": { "$ref": "#/entities/Pick" },
+      "description": "Confidential write-once candidate picks keyed by order_{order}."
+    },
+    "/summary/{docId}": {
+      "schema": { "$ref": "#/entities/SurveyOverview" },
+      "description": "Aggregate non-PII survey summary document (/summary/overview)."
+    }
+  }
+}

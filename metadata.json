@@ -1,0 +1,8 @@
+{
+  "name": "แบบสำรวจลงบรรจุ",
+  "description": "แบบสำรวจลำดับการลงบรรจุหน่วยงานส่วนท้องถิ่น 6 จังหวัดภาคใต้ พร้อมสรุปภาพรวมแบบเรียลไทม์และป๊อปอัพแผนที่โต้ตอบได้",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
